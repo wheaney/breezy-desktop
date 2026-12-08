@@ -115,9 +115,9 @@ namespace KWin
 BreezyDesktopEffect::BreezyDesktopEffect()
 {
     const QByteArray sessionClass = qgetenv("XDG_SESSION_CLASS").toLower();
-    if (sessionClass != "user") {
+    if (sessionClass == "greeter") {
         m_sessionClassBlocked = true;
-        qCWarning(KWIN_XR) << "Breezy - effect disabled; expected XDG_SESSION_CLASS=user, got:" << sessionClass;
+        qCWarning(KWIN_XR) << "Breezy - effect disabled for greeter session";
         return;
     }
 
