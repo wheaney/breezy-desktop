@@ -2,39 +2,12 @@
 #    docker buildx build --platform linux/amd64,linux/arm64 -f ./docker-build/Dockerfile.steamos-3.9 -t "breezy-kwin-steamos" .
 #    docker run --rm -t -v ./:/source -v --platform linux/amd64 "breezy-kwin-steamos-3.9:amd64"
 
-FROM --platform=$TARGETPLATFORM ghcr.io/wheaney/holo-base:main-3.9@sha256:a9e2c59fb1274cf31d544229134e6bc653f050661dd9b64b05795b964468fcbf
+FROM --platform=$TARGETPLATFORM ghcr.io/wheaney/holo-kwin:3.9
 
 ARG TARGETPLATFORM
 ENV STEAMOS=3.9
-RUN echo "SteamOS 3.9 build - target platform: $TARGETPLATFORM"
-
-# CheckSpace can't stat Docker's read-only /etc/hosts and /etc/resolv.conf bind mounts,
-# which aborts the transaction; Arch's own container images disable it for this reason
-RUN sed -i 's/^[[:space:]]*CheckSpace/#CheckSpace/' /etc/pacman.conf \
- && pacman -Syu --noconfirm --needed \
-    ca-certificates \
-    base-devel \
-    cmake \
-    pkgconf \
-    git \
-    curl \
-    wget \
-    extra-cmake-modules \
-    qt6-base \
-    qt6-declarative \
-    qt6-quick3d \
-    qt6-tools \
-    kconfig \
-    kconfigwidgets \
-    kcoreaddons \
-    kglobalaccel \
-    ki18n \
-    kcmutils \
-    kxmlgui \
-    kwindowsystem \
-    kwin \
-    vulkan-headers \
- && pacman -Scc --noconfirm
+RUN echo "SteamOS 3.9 build - target platform: $TARGETPLATFORM" \
+ && pacman -Q qt6-base kwin kcmutils glibc
 
 WORKDIR /source
 
