@@ -6,6 +6,7 @@ from .extensionsmanager import ExtensionsManager
 from .files import get_state_dir
 from .license import BREEZY_GNOME_FEATURES
 from .settingsmanager import SettingsManager
+from .profilemanager import ProfileManager
 from .shortcutdialog import bind_shortcut_settings
 from .statemanager import StateManager
 from .virtualdisplaymanager import VirtualDisplayManager
@@ -204,6 +205,8 @@ class ConnectedDevice(Gtk.Box):
         self.settings.connect('changed::units', self._handle_units_changed)
 
         self.config_manager = ConfigManager.get_instance()
+        self.profile_manager = ProfileManager(self.settings, self.config_manager)
+        self._profile_device_name = None
         self.config_manager.connect('notify::breezy-desktop-enabled', self._handle_enabled_config)
         self._bind_switch_to_config(self.enable_multi_tap_switch, 'multi-tap-enabled')
         self._bind_switch_to_config(self.follow_track_roll_switch, 'follow-track-roll')
@@ -329,6 +332,11 @@ class ConnectedDevice(Gtk.Box):
             self.extensions_manager.set_property('breezy-enabled', True)
 
         self.config_manager.set_property('breezy-desktop-enabled', requesting_enabled)
+        # Persist the XR Effect state after the toggle has been applied.  This
+        # keeps the per-device profile in sync instead of only capturing the
+        # initial (usually disabled) state.
+        if self._profile_device_name:
+            self.profile_manager.save(self._profile_device_name)
 
         for widget in self.all_enabled_state_inputs:
             widget.set_sensitive(requesting_enabled)
@@ -359,6 +367,9 @@ class ConnectedDevice(Gtk.Box):
 
     def set_device_name(self, name):
         self.device_label.set_markup(f"<b>{name}</b>")
+        if name and name != self._profile_device_name:
+            self._profile_device_name = name
+            self.profile_manager.restore_or_create(name)
 
     def _handle_display_distance(self, *args):
         display_distance = self.settings.get_double('display-distance')
