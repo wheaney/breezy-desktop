@@ -332,6 +332,11 @@ class ConnectedDevice(Gtk.Box):
             self.extensions_manager.set_property('breezy-enabled', True)
 
         self.config_manager.set_property('breezy-desktop-enabled', requesting_enabled)
+        # Persist the XR Effect state after the toggle has been applied.  This
+        # keeps the per-device profile in sync instead of only capturing the
+        # initial (usually disabled) state.
+        if self._profile_device_name:
+            self.profile_manager.save(self._profile_device_name)
 
         for widget in self.all_enabled_state_inputs:
             widget.set_sensitive(requesting_enabled)

@@ -43,7 +43,7 @@ class ProfileManager:
     def restore_or_create(self, device_name):
         path = self._path(device_name)
         if not path.exists():
-            path.write_text(json.dumps(self._values(), indent=2, sort_keys=True) + "\n")
+            self.save(device_name)
             return False
         data = json.loads(path.read_text())
         for key in PROFILE_KEYS:
@@ -58,3 +58,9 @@ class ProfileManager:
             self.config_manager.config = data["driver"]
             self.config_manager.ipc.write_config(self.config_manager.config)
         return True
+
+    def save(self, device_name):
+        if device_name:
+            self._path(device_name).write_text(
+                json.dumps(self._values(), indent=2, sort_keys=True) + "\n"
+            )
