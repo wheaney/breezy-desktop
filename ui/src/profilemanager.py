@@ -40,6 +40,9 @@ class ProfileManager:
         values["driver"] = dict(self.config_manager.config)
         return values
 
+    def _monitor_path(self):
+        return Path(get_config_dir()) / "monitors.xml"
+
     def restore_or_create(self, device_name):
         path = self._path(device_name)
         if not path.exists():
@@ -57,10 +60,17 @@ class ProfileManager:
         if isinstance(data.get("driver"), dict):
             self.config_manager.config = data["driver"]
             self.config_manager.ipc.write_config(self.config_manager.config)
+        monitor_backup = path.with_suffix(".monitors.xml")
+        if monitor_backup.exists() and self._monitor_path().parent.exists():
+            shutil.copy2(monitor_backup, self._monitor_path())
         return True
 
     def save(self, device_name):
         if device_name:
+            path = self._path(device_name)
             self._path(device_name).write_text(
                 json.dumps(self._values(), indent=2, sort_keys=True) + "\n"
             )
+            monitor_file = self._monitor_path()
+            if monitor_file.exists() and not path.with_suffix(".monitors.xml").exists():
+                shutil.copy2(monitor_file, path.with_suffix(".monitors.xml"))
